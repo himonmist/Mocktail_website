@@ -4,6 +4,8 @@ A one-page mocktail atelier. The visitor builds a layered drink one pour at a ti
 
 Open `index.html` through any static server, for example `python3 -m http.server`, then visit http://localhost:8000.
 
+The header links (The bar, Menu, Visit, Journal) and the BAG pill open a side panel; on phones the MENU button opens it as a bottom sheet. Placed orders collect in the bag.
+
 ## Files
 
 - `index.html`: the whole site, with inline CSS and vanilla JS.
@@ -11,7 +13,7 @@ Open `index.html` through any static server, for example `python3 -m http.server
 - `media/first.jpg`: frame 0, the empty glass. Shown while the video loads.
 - `tools/render_pours.py`: builds the scene and renders `p1.mp4`…`p7.mp4`. Each clip after the first starts on the previous clip's last frame, the way an extend chain would.
 - `tools/check_pour.py`: the pour proof check (192×108 greyscale frame differences, wall drift, still ending, seams).
-- `tools/check_site.js`: Playwright click-through at 1440×900, 1920×1080 and 390×844.
+- `tools/check_site.js`: Playwright click-through at 1440×900 and 1920×1080, plus real phone emulation (iPhone 13, Pixel 7). It also checks that the phone layout isn't zoomed out, and that the header panels and the bag work.
 
 ## Rebuild the media
 

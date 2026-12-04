@@ -18,13 +18,16 @@
   --wallc:#d49a78; --tablec:#e2c7ae; --split:50%;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%}
+button,a{touch-action:manipulation}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
 body.portrait{background:linear-gradient(var(--wallc) 0 var(--split),var(--tablec) calc(var(--split) + .1%) 100%)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em}
 
 /* ---------- stage ---------- */
+#frame{position:fixed;inset:0;overflow:hidden;contain:strict;z-index:0}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#d8a283}
 #stage video,#stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
 #stage .poster{z-index:1;transition:opacity .4s}
@@ -158,12 +161,61 @@ nav a:hover{color:var(--ink)}
 .ghost{width:100%;border:1px solid var(--ink);border-radius:999px;padding:13px 20px;font-size:14px;font-weight:500;transition:background .3s,color .3s}
 .ghost:hover{background:var(--ink);color:#fbf1e8}
 
+
+.hr{display:flex;gap:8px}
+#menuBtn{display:none}
+/* ---------- drawer ---------- */
+#scrim{position:fixed;inset:0;z-index:40;background:rgba(42,26,18,.22);opacity:0;pointer-events:none;transition:opacity .5s var(--ease)}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;z-index:41;top:12px;right:12px;bottom:12px;width:min(460px,calc(100vw - 24px));display:flex;flex-direction:column;
+  background:rgba(255,248,242,.94);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-radius:22px;box-shadow:0 40px 80px -30px rgba(60,25,10,.5);
+  transform:translateX(calc(100% + 24px));transition:transform .7s var(--ease)}
+#drawer.on{transform:none}
+#drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:22px 24px 0}
+#drawer .dh b{font-family:var(--serif);font-weight:400;font-size:24px;letter-spacing:.14em}
+#drawer .x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);font-size:18px;line-height:1;transition:background .3s}
+#drawer .x:hover{background:var(--ink);color:#fbf1e8}
+.tabs{display:flex;gap:6px;padding:18px 24px 0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:9px 13px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap;transition:all .3s}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fbf1e8}
+.panes{flex:1;overflow-y:auto;padding:26px 24px 28px;-webkit-overflow-scrolling:touch}
+.pane{display:none;animation:paneIn .6s var(--ease)}
+.pane.on{display:block}
+@keyframes paneIn{from{opacity:0;transform:translateY(10px)}}
+.pane .eb{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin-bottom:12px}
+.pane h4{font-family:var(--serif);font-weight:400;font-size:42px;line-height:.98;margin-bottom:16px}
+.pane h4 em{color:var(--rasp)}
+.pane p{font-size:15px;line-height:1.6;color:var(--ink2);margin-bottom:14px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.facts div{border-top:1px solid var(--ink);padding-top:10px}
+.facts b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
+.facts span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.list{list-style:none;border-top:1px solid var(--line);margin:8px 0 22px}
+.list li{display:flex;gap:14px;align-items:flex-start;padding:16px 0;border-bottom:1px solid var(--line)}
+.list .sw{width:34px;height:34px}
+.list .mid{flex:1;min-width:0}
+.list .t{font-family:var(--serif);font-size:23px;line-height:1.1}
+.list .s{font-size:13px;color:var(--ink2);line-height:1.45;margin-top:4px}
+.list .p{font-family:var(--mono);font-size:12px;color:var(--ink);white-space:nowrap;padding-top:4px}
+.list .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--rasp);margin-bottom:4px}
+.bagempty{padding:30px 0;text-align:center;color:var(--ink2);font-size:14px}
+.bagtot{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 20px}
+.bagtot span{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink2)}
+.bagtot b{font-family:var(--serif);font-weight:400;font-size:34px}
+
 /* ---------- mobile ---------- */
 @media (max-width:760px){
   header{padding:18px 18px}
   .brand b{font-size:24px}
   .brand small{display:none}
   nav,.foot,#hint,#labels{display:none}
+  #menuBtn{display:inline-block}
+  .bag{padding:8px 13px;font-size:10px}
+  #drawer{top:auto;left:8px;right:8px;bottom:8px;width:auto;height:88vh;height:88dvh;transform:translateY(calc(100% + 16px))}
+  #drawer.on{transform:none}
+  .pane h4{font-size:36px}
+  #hero:before{content:"";position:fixed;left:0;right:0;bottom:0;height:330px;z-index:-1;pointer-events:none;background:linear-gradient(rgba(233,201,176,0),rgba(236,210,188,.88) 48%,rgba(236,210,188,.95))}
   #rail{top:62px;left:18px;right:18px;width:auto}
   #hero{left:20px;right:20px;top:auto;bottom:28px;transform:none;max-width:none}
   #hero.gone{transform:translateY(20px)}
@@ -190,18 +242,18 @@ nav a:hover{color:var(--ink)}
 <body>
 <div id="loader"><div class="wm">OMBRA</div><div class="bar"><i></i></div><div class="st" id="lst">WARMING THE GLASS · 0%</div></div>
 
-<div id="stage" aria-hidden="true">
+<div id="frame"><div id="stage" aria-hidden="true">
   <video id="vid" muted playsinline preload="auto" disablepictureinpicture></video>
   <img class="poster" id="poster" src="media/first.jpg" alt="">
   <div id="word"></div>
   <div id="labels"></div>
   <div id="fade"></div>
-</div>
+</div></div>
 
 <header>
   <div class="brand"><b>OMBRA</b><small>MOCKTAIL ATELIER</small></div>
-  <nav><a href="#">The bar</a><a href="#">Menu</a><a href="#">Visit</a><a href="#">Journal</a></nav>
-  <button class="bag" id="bag">BAG · 0</button>
+  <nav><a href="#bar" data-panel="bar">The bar</a><a href="#menu" data-panel="menu">Menu</a><a href="#visit" data-panel="visit">Visit</a><a href="#journal" data-panel="journal">Journal</a></nav>
+  <div class="hr"><button class="bag" id="menuBtn" data-panel="bar" aria-label="Open menu">MENU</button><button class="bag" id="bag" data-panel="bag">BAG · 0</button></div>
 </header>
 
 <div id="rail" aria-hidden="true"></div>
@@ -239,6 +291,59 @@ nav a:hover{color:var(--ink)}
     <div class="prog" id="prog"><i></i></div>
     <div class="eta">Ready in about 4 minutes</div>
     <button class="ghost" id="again">Compose another</button>
+  </div>
+</aside>
+
+
+<div id="scrim"></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="OMBRA">
+  <div class="dh"><b>OMBRA</b><button class="x" id="close" aria-label="Close">×</button></div>
+  <div class="tabs" id="tabs"><button data-p="bar">The bar</button><button data-p="menu">Menu</button><button data-p="visit">Visit</button><button data-p="journal">Journal</button><button data-p="bag">Bag</button></div>
+  <div class="panes">
+    <section class="pane" data-p="bar">
+      <div class="eb">The bar</div>
+      <h4>Poured in layers,<br>never <em>batched.</em></h4>
+      <p>Ombra is a zero-proof atelier. Every drink is built in front of you, one pour at a time, in the order you choose. Syrups settle, purées float, citrus glows and a slow float drifts in from the top.</p>
+      <p>We press fruit every morning, steep our teas overnight and freeze our ice slowly so it stays clear. Nothing on the bar contains alcohol, so nothing has to be hidden.</p>
+      <div class="facts"><div><b>7</b><span>Pours · one glass</span></div><div><b>0.0%</b><span>ABV, always</span></div><div><b>12 h</b><span>Steeped teas</span></div></div>
+      <button class="pill" data-go="compose">Compose your sunset →</button>
+    </section>
+    <section class="pane" data-p="menu">
+      <div class="eb">Menu · Signatures</div>
+      <h4>The <em>house</em> pours.</h4>
+      <ul class="list">
+        <li><i class="sw" style="background:linear-gradient(#3f4ea3,#e2572c 55%,#f2a431 75%,#b8343a)"></i><div class="mid"><div class="t">The Ombra Sunset</div><div class="s">Raspberry rose, Alphonso mango, blood orange, elderflower tonic, butterfly pea.</div></div><span class="p">$18</span></li>
+        <li><i class="sw" style="background:linear-gradient(#2f7fb8,#eef1ef 60%,#f0c94a)"></i><div class="mid"><div class="t">Low Tide</div><div class="s">Yuzu, cucumber water, saline soda, a blue spirulina float.</div></div><span class="p">$15</span></li>
+        <li><i class="sw" style="background:linear-gradient(#d9822b,#ead6a4 50%,#a3264f)"></i><div class="mid"><div class="t">Ember</div><div class="s">Hibiscus steeped 12 hours, ginger fizz, a dried citrus fan.</div></div><span class="p">$16</span></li>
+        <li><i class="sw" style="background:linear-gradient(#8a6bb8,#f1c592 60%,#f5efd9)"></i><div class="mid"><div class="t">Velvet Hour</div><div class="s">White peach purée, elderflower tonic, an ube cloud.</div></div><span class="p">$17</span></li>
+        <li><i class="sw" style="background:linear-gradient(#6f9b5c,#ef7a5a 50%,#e9b13c)"></i><div class="mid"><div class="t">Garden Lantern</div><div class="s">Passionfruit, pink grapefruit, mint, saline soda.</div></div><span class="p">$15</span></li>
+      </ul>
+      <button class="pill" data-go="compose">Compose your own →</button>
+    </section>
+    <section class="pane" data-p="visit">
+      <div class="eb">Visit · Three bars</div>
+      <h4>Find the <em>shade.</em></h4>
+      <ul class="list">
+        <li><div class="mid"><div class="k">Tulum</div><div class="t">Aldea Zamá</div><div class="s">Daily, 4 pm – 1 am. The garden bar, under the palms.</div></div></li>
+        <li><div class="mid"><div class="k">Lisbon</div><div class="t">Cais do Sodré</div><div class="s">Tuesday – Sunday, 5 pm – midnight. Twelve seats at a marble counter.</div></div></li>
+        <li><div class="mid"><div class="k">Goa</div><div class="t">Fontainhas, Panjim</div><div class="s">Daily, 5 pm – midnight. A blue-shuttered house on the hill.</div></div></li>
+      </ul>
+      <p>Walk-ins at the bar. Tables for six or more by request at the door.</p>
+    </section>
+    <section class="pane" data-p="journal">
+      <div class="eb">Journal</div>
+      <h4>Notes from <em>behind</em> the bar.</h4>
+      <ul class="list">
+        <li><div class="mid"><div class="k">Nov 2026 · Technique</div><div class="t">Why the syrup always goes first</div><div class="s">Density decides the order. Heavy syrup sinks, purée floats on top of it, and citrus rides above both. Get the order wrong and the sunset turns muddy.</div></div></li>
+        <li><div class="mid"><div class="k">Oct 2026 · Ingredients</div><div class="t">A field guide to butterfly pea</div><div class="s">Deep indigo in the jug, violet the moment it touches citrus. The colour change is the acid at work, and we pour it slowly so you can watch it happen.</div></div></li>
+        <li><div class="mid"><div class="k">Sep 2026 · Ice</div><div class="t">Ice is an ingredient</div><div class="s">We freeze ours from the top down over two days, so the air escapes and each cube stays as clear as the glass.</div></div></li>
+      </ul>
+    </section>
+    <section class="pane" data-p="bag">
+      <div class="eb">Your bag</div>
+      <h4>On the <em>bar.</em></h4>
+      <div id="bagbody"></div>
+    </section>
   </div>
 </aside>
 
@@ -284,7 +389,8 @@ const money = n => '$' + n.toFixed(2);
 let step = 0;          // index of the step being chosen (0..6); 7 = finished
 let pouring = false, started = false, ready = false;
 let picks = [];
-let tall = 0, orders = 0;
+let tall = 0, orders = 0, sweetness = 'Balanced';
+const bagItems = [];
 
 /* ---- stage fit ---- */
 word.style.setProperty('--cl', (RIM_LEFT - 0.5) + '%');
@@ -458,10 +564,12 @@ function segToggle(sel, cb){
   });
 }
 segToggle('#gsize', v => { tall = +v; updateReceiptTotal(); });
-segToggle('#sweet', () => {});
+segToggle('#sweet', v => { sweetness = v; });
 $('#place').addEventListener('click', () => {
   receipt.classList.add('serving');
-  orders++; bag.textContent = 'BAG · ' + orders; bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump');
+  orders++; bag.textContent = 'BAG · ' + orders;
+  bagItems.push({ picks: picks.slice(), tall: tall > 0, sweet: sweetness, total: total() + tall, ticket: $('#ticket').textContent });
+  renderBag(); bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump');
   requestAnimationFrame(() => requestAnimationFrame(() => $('#prog').classList.add('go')));
 });
 $('#again').addEventListener('click', () => {
@@ -479,8 +587,38 @@ $('#again').addEventListener('click', () => {
   }, 650);
 });
 
+/* ---- drawer: the bar / menu / visit / journal / bag ---- */
+const drawer = $('#drawer'), scrim = $('#scrim');
+function openPanel(name){
+  [...document.querySelectorAll('#tabs button')].forEach(b => b.classList.toggle('on', b.dataset.p === name));
+  [...document.querySelectorAll('.pane')].forEach(p => p.classList.toggle('on', p.dataset.p === name));
+  if (name === 'bag') renderBag();
+  drawer.classList.add('on'); scrim.classList.add('on');
+}
+function closePanel(){ drawer.classList.remove('on'); scrim.classList.remove('on'); }
+document.querySelectorAll('[data-panel]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); openPanel(el.dataset.panel); }));
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openPanel(b.dataset.p); });
+$('#close').addEventListener('click', closePanel);
+scrim.addEventListener('click', closePanel);
+drawer.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if (!go) return;
+  closePanel();
+  if (!started) setTimeout(start, 350);
+});
+function renderBag(){
+  const body = $('#bagbody');
+  if (!bagItems.length) { body.innerHTML = '<div class="bagempty">Your bag is empty.<br>Compose a sunset to begin.</div><button class="pill" data-go="compose">Start pouring →</button>'; return; }
+  const sum = bagItems.reduce((a, o) => a + o.total, 0);
+  body.innerHTML = '<ul class="list">' + bagItems.map(o =>
+    `<li><i class="sw" style="background:linear-gradient(${o.picks.slice(1, 6).reverse().map(p => p[3]).join(',')})"></i><div class="mid"><div class="k">${o.ticket} · Serving</div><div class="t">The Ombra Sunset</div><div class="s">${o.picks.slice(1, 6).map(p => p[0]).join(', ')}. ${o.tall ? 'Tall' : 'Regular'} glass, ${o.sweet.toLowerCase()}.</div></div><span class="p">${money(o.total)}</span></li>`).join('') +
+    `</ul><div class="bagtot"><span>TOTAL</span><b>${money(sum)}</b></div>`;
+}
+if (location.hash) { const h = location.hash.slice(1); if (['bar', 'menu', 'visit', 'journal', 'bag'].includes(h)) setTimeout(() => openPanel(h), 900); }
+
 /* ---- keyboard ---- */
 addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closePanel(); return; }
+  if (drawer.classList.contains('on')) return;
   if (e.key !== 'ArrowRight' && e.key !== ' ') return;
   e.preventDefault();
   if (!started) { start(); return; }
