@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OMBRA — Compose your sunset</title>
+<meta name="description" content="OMBRA mocktail atelier. Seven pours, one glass: compose your own zero-proof sunset, layer by layer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="preload" href="media/first.jpg" as="image">
+<style>
+:root{
+  --ink:#2a1a12; --ink2:rgba(42,26,18,.62); --ink3:rgba(42,26,18,.38);
+  --card:rgba(255,248,242,.86); --line:rgba(42,26,18,.16); --rasp:#b8343a;
+  --bg:#e9c9b0; --ease:cubic-bezier(.22,.8,.18,1);
+  --serif:'Instrument Serif',Georgia,serif; --mono:'DM Mono',ui-monospace,monospace; --sans:'Hanken Grotesk',system-ui,sans-serif;
+  --wallc:#d49a78; --tablec:#e2c7ae; --split:50%;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body.portrait{background:linear-gradient(var(--wallc) 0 var(--split),var(--tablec) calc(var(--split) + .1%) 100%)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:.12em}
+
+/* ---------- stage ---------- */
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#d8a283}
+#stage video,#stage .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+#stage .poster{z-index:1;transition:opacity .4s}
+#stage .poster.gone{opacity:0;pointer-events:none}
+#word{position:absolute;left:0;width:100%;top:20%;height:48%;display:flex;align-items:center;justify-content:center;z-index:2;
+  font-family:var(--serif);color:#8d5a3f;mix-blend-mode:multiply;opacity:.2;line-height:1;white-space:nowrap;pointer-events:none;
+  clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--cl) 0,var(--cl) 100%,var(--cr) 100%,var(--cr) 0,var(--cl) 0)}
+#word span{display:inline-block;opacity:0;transform:translateY(.12em);filter:blur(10px);
+  transition:opacity .8s var(--ease),transform .9s var(--ease),filter .7s var(--ease)}
+#word.in span{opacity:1;transform:none;filter:blur(0)}
+#word.out span{opacity:0;filter:blur(10px);transform:translateY(-.04em);transition:opacity .6s ease,filter .6s ease,transform .6s ease;transition-delay:0s!important}
+#labels{position:absolute;inset:0;z-index:3;pointer-events:none}
+.lab{position:absolute;display:flex;align-items:center;gap:0;transform:translateY(-50%);opacity:0;transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.lab.show{opacity:1}
+.lab .txt{display:flex;flex-direction:column;gap:5px}
+.lab.left .txt{text-align:right;margin-right:14px}
+.lab.right .txt{text-align:left;margin-left:14px}
+.lab .nm{font-family:var(--serif);font-size:30px;line-height:1;color:var(--ink);white-space:nowrap}
+.lab .sp{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);white-space:nowrap}
+.lab .ld{height:1px;background:var(--ink);width:0;transition:width .9s var(--ease) .15s}
+.lab.show .ld{width:var(--len)}
+.lab .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);flex:none;transform:scale(0);transition:transform .4s var(--ease) .8s}
+.lab.show .dot{transform:scale(1)}
+.lab.left{flex-direction:row}
+.lab.right{flex-direction:row-reverse}
+#fade{position:absolute;inset:0;background:#f1d6c1;opacity:0;z-index:5;pointer-events:none;transition:opacity .6s ease}
+#fade.on{opacity:1}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:60;background:#f1d6c1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .8s ease}
+#loader.done{opacity:0;pointer-events:none}
+#loader .wm{font-family:var(--serif);font-size:64px;letter-spacing:.14em;padding-left:.14em}
+#loader .st{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--ink2)}
+#loader .bar{width:180px;height:1px;background:var(--line);overflow:hidden}
+#loader .bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s linear}
+
+/* ---------- chrome ---------- */
+header{position:fixed;left:0;right:0;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:26px 38px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{display:flex;align-items:baseline;gap:12px}
+.brand b{font-family:var(--serif);font-weight:400;font-size:30px;letter-spacing:.14em;line-height:1}
+.brand small{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--ink2)}
+nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:34px}
+nav a{font-size:13px;color:var(--ink2);text-decoration:none;transition:color .3s}
+nav a:hover{color:var(--ink)}
+.bag{font-family:var(--mono);font-size:11px;letter-spacing:.14em;border:1px solid var(--line);border-radius:999px;padding:9px 16px;background:rgba(255,248,242,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.bag.bump{animation:bump .6s var(--ease)}
+@keyframes bump{40%{transform:scale(1.08)}}
+
+#rail{position:fixed;z-index:20;top:96px;right:4.2vw;width:340px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;opacity:0;transform:translateY(-6px);transition:opacity .6s var(--ease),transform .6s var(--ease);pointer-events:none}
+#rail.on{opacity:1;transform:none}
+#rail div{display:flex;flex-direction:column;gap:6px}
+#rail i{height:2px;background:var(--line);transition:background .4s}
+#rail span{font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);transition:color .4s}
+#rail .done i{background:var(--ink2)} #rail .done span{color:var(--ink2)}
+#rail .cur i{background:var(--rasp)} #rail .cur span{color:var(--rasp)}
+
+.foot{position:fixed;z-index:20;left:38px;bottom:26px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink2)}
+#hint{position:fixed;z-index:20;left:50%;bottom:26px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--ink2);transition:opacity .8s;opacity:0}
+#hint.on{opacity:1}
+
+/* ---------- hero ---------- */
+#hero{position:fixed;z-index:15;left:6.2vw;top:50%;transform:translateY(-50%);max-width:30vw;transition:opacity .7s var(--ease),transform .7s var(--ease)}
+#hero.gone{opacity:0;transform:translateY(-50%) translateX(-24px);pointer-events:none}
+#hero .eb{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2);margin-bottom:22px}
+#hero h1{font-family:var(--serif);font-weight:400;font-size:6.3vw;line-height:.92;letter-spacing:-.01em}
+#hero h1 em{color:var(--rasp)}
+#hero p{font-size:16px;line-height:1.55;color:var(--ink2);margin:26px 0 30px;max-width:25em}
+.pill{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:#fbf1e8;border-radius:999px;padding:15px 26px;font-size:14px;font-weight:500;transition:background .3s,transform .3s var(--ease)}
+.pill:hover{background:var(--rasp)}
+.pill:active{transform:scale(.97)}
+
+/* ---------- chooser ---------- */
+.card{background:var(--card);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);border-radius:22px;box-shadow:0 30px 60px -30px rgba(60,25,10,.45),0 1px 0 rgba(255,255,255,.6) inset}
+#chooser{position:fixed;z-index:15;right:4.2vw;top:50%;width:340px;padding:24px 22px 20px;transform:translate(40px,-50%);opacity:0;pointer-events:none;transition:opacity .6s var(--ease),transform .7s var(--ease)}
+#chooser.on{transform:translate(0,-50%);opacity:1;pointer-events:auto}
+#chooser .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+#chooser .row .pouring{display:none;align-items:center;gap:7px;color:var(--rasp)}
+#chooser.busy .row .pouring{display:inline-flex}
+#chooser.busy .row .sname{display:none}
+.blink{width:7px;height:7px;border-radius:50%;background:var(--rasp);animation:blink .9s infinite}
+@keyframes blink{50%{opacity:.2}}
+#chooser h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1.05;margin:14px 0 6px}
+#chooser .q{font-size:13px;color:var(--ink2);line-height:1.45;margin-bottom:16px}
+#opts{display:flex;flex-direction:column;gap:8px;transition:opacity .4s}
+#chooser.busy #opts{opacity:.55;pointer-events:none}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.35);transition:border-color .25s,background .25s,transform .25s var(--ease)}
+.opt:hover{border-color:var(--ink2);background:rgba(255,255,255,.7);transform:translateX(-2px)}
+.opt.picked{border-color:var(--rasp)}
+.sw{width:30px;height:30px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(42,26,18,.12),inset -4px -6px 10px rgba(0,0,0,.08)}
+.opt .meta{flex:1;min-width:0}
+.opt .nm{display:block;font-size:14px;font-weight:500;line-height:1.2}
+.opt .dt{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin-top:3px}
+.opt .pr{font-family:var(--mono);font-size:11px;color:var(--ink2);white-space:nowrap}
+#chooser .ft{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+#chooser .ft span{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink2)}
+#chooser .ft b{font-family:var(--serif);font-weight:400;font-size:24px}
+
+/* ---------- receipt ---------- */
+#receipt{position:fixed;z-index:16;right:4.2vw;top:50%;width:360px;background:#fffaf5;border-radius:6px 6px 0 0;padding:26px 24px 22px;
+  box-shadow:0 30px 60px -28px rgba(60,25,10,.5);transform:translate(30px,-50%) rotate(3deg);opacity:0;pointer-events:none;transition:opacity .7s var(--ease),transform .8s var(--ease)}
+#receipt.on{transform:translate(0,-50%) rotate(-1deg);opacity:1;pointer-events:auto}
+#receipt:after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:radial-gradient(circle at 7px 0,#fffaf5 6.5px,transparent 7px) 0 0/14px 10px repeat-x}
+#receipt .top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+#receipt h3{font-family:var(--serif);font-weight:400;font-size:36px;line-height:1.02;margin:16px 0 4px}
+#receipt .sub{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--ink2)}
+#lines{list-style:none;margin:16px 0 14px;border-top:1px dashed var(--ink3);border-bottom:1px dashed var(--ink3);padding:10px 0}
+#lines li{display:flex;align-items:center;gap:10px;font-size:13px;padding:4px 0}
+#lines li .d{width:9px;height:9px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(42,26,18,.15)}
+#lines li .n{flex:1}
+#lines li .k{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--ink3);text-transform:uppercase;width:52px}
+#lines li .p{font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.tg{margin:10px 0}
+.tg .tl{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin-bottom:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{flex:1;padding:7px 8px;border-radius:999px;font-size:12px;color:var(--ink2);transition:background .25s,color .25s}
+.seg button.on{background:var(--ink);color:#fbf1e8}
+#receipt .tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 16px}
+#receipt .tot span{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--ink2)}
+#receipt .tot b{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1}
+#receipt .pill{width:100%;justify-content:center}
+#serving{display:none}
+#receipt.serving #order{display:none}
+#receipt.serving #serving{display:block}
+#serving h3{margin-top:18px}
+#serving p{font-size:14px;line-height:1.55;color:var(--ink2);margin:10px 0 18px}
+.prog{height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--rasp)}
+.prog.go i{width:100%;transition:width 6s linear}
+#serving .eta{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);margin:12px 0 20px}
+.ghost{width:100%;border:1px solid var(--ink);border-radius:999px;padding:13px 20px;font-size:14px;font-weight:500;transition:background .3s,color .3s}
+.ghost:hover{background:var(--ink);color:#fbf1e8}
+
+/* ---------- mobile ---------- */
+@media (max-width:760px){
+  header{padding:18px 18px}
+  .brand b{font-size:24px}
+  .brand small{display:none}
+  nav,.foot,#hint,#labels{display:none}
+  #rail{top:62px;left:18px;right:18px;width:auto}
+  #hero{left:20px;right:20px;top:auto;bottom:28px;transform:none;max-width:none}
+  #hero.gone{transform:translateY(20px)}
+  #hero h1{font-size:50px}
+  #hero p{font-size:14px;margin:14px 0 18px}
+  #hero .eb{margin-bottom:12px}
+  #chooser{left:12px;right:12px;bottom:12px;top:auto;width:auto;border-radius:20px;padding:16px 14px 14px;transform:translateY(40px)}
+  #chooser.on{transform:none}
+  #chooser h2{font-size:26px;margin:8px 0 2px}
+  #chooser .q{font-size:12px;margin-bottom:10px}
+  #opts{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -14px;padding:0 14px 4px;scrollbar-width:none}
+  #opts::-webkit-scrollbar{display:none}
+  .opt{flex:0 0 46%;flex-direction:column;align-items:flex-start;gap:8px;scroll-snap-align:start}
+  .opt:hover{transform:none}
+  #chooser .ft{margin-top:10px;padding-top:10px}
+  #receipt{left:12px;right:12px;bottom:12px;top:auto;width:auto;border-radius:20px;max-height:74vh;overflow-y:auto;transform:translateY(40px);padding:20px 18px 18px}
+  #receipt.on{transform:none}
+  #receipt:after{display:none}
+  #receipt h3{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="loader"><div class="wm">OMBRA</div><div class="bar"><i></i></div><div class="st" id="lst">WARMING THE GLASS · 0%</div></div>
+
+<div id="stage" aria-hidden="true">
+  <video id="vid" muted playsinline preload="auto" disablepictureinpicture></video>
+  <img class="poster" id="poster" src="media/first.jpg" alt="">
+  <div id="word"></div>
+  <div id="labels"></div>
+  <div id="fade"></div>
+</div>
+
+<header>
+  <div class="brand"><b>OMBRA</b><small>MOCKTAIL ATELIER</small></div>
+  <nav><a href="#">The bar</a><a href="#">Menu</a><a href="#">Visit</a><a href="#">Journal</a></nav>
+  <button class="bag" id="bag">BAG · 0</button>
+</header>
+
+<div id="rail" aria-hidden="true"></div>
+
+<section id="hero">
+  <div class="eb">Zero-proof · Poured to order</div>
+  <h1>Compose<br>your <em>sunset.</em></h1>
+  <p>Seven pours, one glass. Choose every layer and watch it fall into place, from clear ice to the final sprig of mint.</p>
+  <button class="pill" id="start">Start pouring →</button>
+</section>
+
+<aside id="chooser" class="card" aria-live="polite">
+  <div class="row"><span id="stepno">Step 01 / 07</span><span class="sname" id="sname">Ice</span><span class="pouring"><i class="blink"></i>Pouring</span></div>
+  <h2 id="ctitle">Start with ice</h2>
+  <p class="q" id="cq">The base that holds every layer.</p>
+  <div id="opts"></div>
+  <div class="ft"><span>RUNNING TOTAL</span><b id="total">$6.00</b></div>
+</aside>
+
+<aside id="receipt" aria-live="polite">
+  <div id="order">
+    <div class="top"><span id="ticket">Ticket Nº 0000</span><span id="rtime">00:00</span></div>
+    <h3>Your pour, composed.</h3>
+    <div class="sub">The Ombra Sunset</div>
+    <ul id="lines"></ul>
+    <div class="tg"><div class="tl">Glass</div><div class="seg" id="gsize"><button class="on" data-v="0">Regular · 350ml</button><button data-v="1.5">Tall · 450ml (+1.50)</button></div></div>
+    <div class="tg"><div class="tl">Sweetness</div><div class="seg" id="sweet"><button data-v="Dry">Dry</button><button class="on" data-v="Balanced">Balanced</button><button data-v="Lush">Lush</button></div></div>
+    <div class="tot"><span>TOTAL</span><b id="rtotal">$0.00</b></div>
+    <button class="pill" id="place">Place order →</button>
+  </div>
+  <div id="serving">
+    <div class="top"><span id="ticket2">Ticket Nº 0000</span><span>At the bar</span></div>
+    <h3>Serving…</h3>
+    <p>Your sunset is being poured at the bar, layer by layer, exactly as you composed it.</p>
+    <div class="prog" id="prog"><i></i></div>
+    <div class="eta">Ready in about 4 minutes</div>
+    <button class="ghost" id="again">Compose another</button>
+  </div>
+</aside>
+
+<div class="foot">EST. 2026 · TULUM — LISBON — GOA</div>
+<div id="hint">PICK A LAYER TO POUR</div>
+
+<script>
+(() => {
+'use strict';
+/* ---- measured from media/pour.mp4 (see tools/) ---- */
+const SEG = [0, 5, 10, 15, 20, 25, 30, 35];      // end time of each pour, seconds
+const RATE = 1.35;
+const GLASS_LEFT = 40.2, GLASS_RIGHT = 59.2;      // inner walls at the syrup layer, % of frame width
+const RIM_LEFT = 37.4, RIM_RIGHT = 60.6;          // outer rim, % of frame width (widest point)
+const SW = 1920, SH = 1080;
+// glass outer walls in stage px (tapered): x at a given y
+const wallL = y => 719 + (768.6 - 719) * (y - 225) / (857 - 225);
+const wallR = y => 1163 + (1140.6 - 1163) * (y - 225) / (857 - 225);
+const BASE_PRICE = 6;
+
+const STEPS = [
+  {name:'Ice', title:'Start with ice', q:'The base that holds every layer.', word:'ice', y:41, side:'right', at:1050, opts:[
+    ['Clear cubes','Slow-frozen · 6 pcs',0,'#dfe9ee'],['Crushed ice','Hand-cracked · 120 g',0,'#e8eef0'],['Pebble ice','Chewable · 110 g',0.5,'#eef3f4']]},
+  {name:'Syrup', title:'Pour the syrup', q:'It sinks to the bottom and sets the colour.', word:'raspberry', y:76, side:'left', at:40, opts:[
+    ['Raspberry rose','House syrup · 30 ml',2,'#b8343a'],['Pomegranate','Cold-pressed · 30 ml',2,'#8f1f2f'],['Hibiscus','Steeped 12 h · 30 ml',2.5,'#a3264f']]},
+  {name:'Purée', title:'Add the fruit', q:'A thick purée that floats above the syrup.', word:'mango', y:68.5, side:'left', at:40, opts:[
+    ['Alphonso mango','Ratnagiri · 40 ml',2.5,'#f2a431'],['Passionfruit','With seeds · 40 ml',2.5,'#e9b13c'],['White peach','Velvet purée · 40 ml',2.5,'#f1c592']]},
+  {name:'Juice', title:'Pour the juice', q:'Bright citrus to carry the layers.', word:'blood orange', y:52, side:'left', at:40, opts:[
+    ['Blood orange','Fresh-squeezed · 60 ml',2,'#e2572c'],['Pink grapefruit','Fresh-squeezed · 60 ml',2,'#ef7a5a'],['Yuzu','Japanese citrus · 45 ml',3,'#f0c94a']]},
+  {name:'Sparkle', title:'Top with sparkle', q:'Fine bubbles lift everything up.', word:'tonic', y:37, side:'left', at:40, opts:[
+    ['Elderflower tonic','Fever-light · 80 ml',1.5,'#f5efd9'],['Ginger fizz','Fiery · 80 ml',1.5,'#ead6a4'],['Saline soda','Mineral · 80 ml',1,'#eef1ef']]},
+  {name:'Float', title:'Float the sky', q:'A slow, colour-shifting float poured over a spoon.', word:'butterfly pea', y:27, side:'left', at:40, opts:[
+    ['Butterfly pea','Turns violet with citrus',2,'#3f4ea3'],['Blue spirulina','Ocean blue',2,'#2f7fb8'],['Ube cloud','Purple yam foam',2.5,'#8a6bb8']]},
+  {name:'Garnish', title:'Finish it', q:'The last gesture before it leaves the bar.', word:'the finish', y:17, side:'left', at:null, x:842, opts:[
+    ['Mint & orange wheel','Fresh · dehydrated',1,'#6f9b5c'],['Dried citrus fan','Three slices',1.5,'#d9822b'],['Edible flowers','Viola & cornflower',2,'#9a6fb5']]},
+];
+
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), vid = $('#vid'), poster = $('#poster'), word = $('#word'), labels = $('#labels');
+const chooser = $('#chooser'), receipt = $('#receipt'), hero = $('#hero'), rail = $('#rail'), hint = $('#hint'), bag = $('#bag');
+const money = n => '$' + n.toFixed(2);
+
+let step = 0;          // index of the step being chosen (0..6); 7 = finished
+let pouring = false, started = false, ready = false;
+let picks = [];
+let tall = 0, orders = 0;
+
+/* ---- stage fit ---- */
+word.style.setProperty('--cl', (RIM_LEFT - 0.5) + '%');
+word.style.setProperty('--cr', (RIM_RIGHT + 0.5) + '%');
+function fit(){
+  const w = innerWidth, h = innerHeight;
+  let s, x, y;
+  if (w / h < 0.8) {
+    const sheet = Math.min(300, h * 0.36), avail = h - 84 - sheet;
+    // our glass, mint to coaster, spans 82% of the frame height around 50% of it
+    s = avail / (0.82 * SH);
+    x = w / 2 - 0.49 * SW * s;
+    y = 84 + avail / 2 - 0.50 * SH * s;
+    document.body.classList.add('portrait');
+    document.body.style.setProperty('--split', ((y + 745 * s) / h * 100).toFixed(2) + '%');
+  } else {
+    s = Math.max(w / SW, h / SH);
+    x = (w - SW * s) / 2; y = (h - SH * s) / 2;
+    document.body.classList.remove('portrait');
+  }
+  stage.style.transform = `translate(${x}px,${y}px) scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+
+/* ---- rail ---- */
+rail.innerHTML = STEPS.map(s => `<div><i></i><span>${s.name}</span></div>`).join('');
+function paintRail(){
+  [...rail.children].forEach((el, i) => { el.className = i < step ? 'done' : (i === step ? 'cur' : ''); });
+}
+
+/* ---- loader: stream the video into a blob so seeking is instant ---- */
+const lst = $('#lst'), lbar = $('#loader .bar i');
+function setPct(p){ p = Math.max(0, Math.min(100, Math.round(p))); lst.textContent = `WARMING THE GLASS · ${p}%`; lbar.style.width = p + '%'; }
+async function load(){
+  try {
+    const r = await fetch('media/pour.mp4');
+    if (!r.ok || !r.body) throw new Error('fetch ' + r.status);
+    const total = +r.headers.get('content-length') || 7.3e6;
+    const reader = r.body.getReader(); const chunks = []; let got = 0;
+    for (;;) { const {done, value} = await reader.read(); if (done) break; chunks.push(value); got += value.length; setPct(got / total * 100); }
+    vid.src = URL.createObjectURL(new Blob(chunks, {type: 'video/mp4'}));
+  } catch (e) {
+    vid.src = 'media/pour.mp4';  // file:// or no streaming: let the element load it
+  }
+  setPct(100);
+}
+vid.addEventListener('loadeddata', () => {
+  if (ready) return; ready = true;
+  vid.currentTime = 0.001;
+  setTimeout(() => { poster.classList.add('gone'); $('#loader').classList.add('done'); }, 250);
+});
+load();
+
+/* ---- background word ---- */
+let wordTimer;
+function showWord(txt){
+  clearTimeout(wordTimer);
+  const letters = [...txt].length;
+  word.style.fontSize = Math.min(540, 1640 / (letters * 0.43)) + 'px';
+  word.className = '';
+  word.innerHTML = [...txt].map((c, i) => `<span style="transition-delay:${i * 45}ms">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  void word.offsetWidth;
+  word.className = 'in';
+}
+function hideWord(){ if (word.classList.contains('in')) { word.classList.add('out'); } }
+
+/* ---- labels ---- */
+function addLabel(i, pick){
+  const st = STEPS[i], y = st.y / 100 * SH, el = document.createElement('div');
+  const len = st.side === 'right' ? 46 : (i % 2 ? 70 : 96);
+  el.className = 'lab ' + st.side;
+  el.style.setProperty('--len', len + 'px');
+  el.style.top = y + 'px';
+  el.innerHTML = `<div class="txt"><span class="nm">${pick[0]}</span><span class="sp">${pick[1]}</span></div><i class="ld"></i><i class="dot"></i>`;
+  if (st.side === 'right') {
+    el.style.left = (wallR(y) - 44 - 3.5) + 'px';     // dot sits on the ice, line runs out past the right wall
+  } else {
+    const dotX = st.x != null ? st.x : wallL(y) + st.at;   // dot on the layer, inside the left wall
+    el.style.right = (SW - dotX - 3.5) + 'px';
+  }
+  labels.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+}
+
+/* ---- chooser ---- */
+function total(){ return BASE_PRICE + picks.reduce((a, p) => a + p[2], 0); }
+function renderStep(){
+  const st = STEPS[step];
+  $('#stepno').textContent = `Step ${String(step + 1).padStart(2, '0')} / 07`;
+  $('#sname').textContent = st.name;
+  $('#ctitle').textContent = st.title;
+  $('#cq').textContent = st.q;
+  $('#opts').innerHTML = st.opts.map((o, k) => `<button class="opt" data-k="${k}"><i class="sw" style="background:${o[3]}"></i><span class="meta"><span class="nm">${o[0]}</span><span class="dt">${o[1]}</span></span><span class="pr">${o[2] ? '+' + money(o[2]) : 'incl.'}</span></button>`).join('');
+  $('#total').textContent = money(total());
+  $('#opts').scrollLeft = 0;
+  paintRail();
+}
+$('#opts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b) choose(+b.dataset.k, b); });
+
+function choose(k, btn){
+  if (pouring || step > 6 || !ready) return;
+  const st = STEPS[step], pick = st.opts[k];
+  picks[step] = pick;
+  pouring = true;
+  if (btn) btn.classList.add('picked');
+  chooser.classList.add('busy');
+  $('#total').textContent = money(total());
+  hint.classList.remove('on');
+  showWord(st.word);
+  const i = step;
+  playPour(i + 1, () => {
+    hideWord();
+    addLabel(i, pick);
+    pouring = false; chooser.classList.remove('busy');
+    step++;
+    if (step < 7) { renderStep(); }
+    else { paintRail(); finish(); }
+  });
+}
+
+/* ---- video: play exactly one pour, stop on its last still frame ---- */
+function playPour(i, done){
+  const start = SEG[i - 1], end = SEG[i];
+  if (Math.abs(vid.currentTime - start) > 0.08) vid.currentTime = start;
+  vid.playbackRate = RATE;
+  const p = vid.play(); if (p && p.catch) p.catch(() => {});
+  const tick = () => {
+    if (vid.currentTime >= end - 0.045 || vid.ended) {
+      vid.pause(); vid.currentTime = end - 0.03; done();
+    } else requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* ---- start ---- */
+function start(){
+  if (started) return; started = true;
+  hero.classList.add('gone');
+  rail.classList.add('on');
+  renderStep();
+  setTimeout(() => { chooser.classList.add('on'); if (!picks.length) hint.classList.add('on'); }, 250);
+}
+$('#start').addEventListener('click', start);
+
+/* ---- finish + receipt ---- */
+function finish(){
+  chooser.classList.remove('on');
+  setTimeout(() => {
+    showWord('salud');
+    wordTimer = setTimeout(hideWord, 1800);
+  }, 650);
+  setTimeout(openReceipt, 500);
+}
+function openReceipt(){
+  const n = String(Math.floor(1000 + Math.random() * 9000));
+  const d = new Date();
+  $('#ticket').textContent = $('#ticket2').textContent = 'Ticket Nº ' + n;
+  $('#rtime').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  $('#lines').innerHTML = `<li><i class="d" style="background:#fffaf5"></i><span class="n">Glass &amp; service</span><span class="p">${money(BASE_PRICE)}</span></li>` +
+    picks.map((p, i) => `<li><i class="d" style="background:${p[3]}"></i><span class="k">${STEPS[i].name}</span><span class="n">${p[0]}</span><span class="p">${p[2] ? money(p[2]) : 'incl.'}</span></li>`).join('');
+  receipt.classList.remove('serving');
+  $('#prog').classList.remove('go');
+  updateReceiptTotal();
+  receipt.classList.add('on');
+}
+function updateReceiptTotal(){ $('#rtotal').textContent = money(total() + tall); }
+function segToggle(sel, cb){
+  $(sel).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    [...$(sel).children].forEach(x => x.classList.toggle('on', x === b)); cb(b.dataset.v);
+  });
+}
+segToggle('#gsize', v => { tall = +v; updateReceiptTotal(); });
+segToggle('#sweet', () => {});
+$('#place').addEventListener('click', () => {
+  receipt.classList.add('serving');
+  orders++; bag.textContent = 'BAG · ' + orders; bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump');
+  requestAnimationFrame(() => requestAnimationFrame(() => $('#prog').classList.add('go')));
+});
+$('#again').addEventListener('click', () => {
+  const fade = $('#fade');
+  receipt.classList.remove('on');
+  fade.classList.add('on');
+  setTimeout(() => {
+    vid.pause(); vid.currentTime = 0.001;
+    labels.innerHTML = ''; clearTimeout(wordTimer); word.className = ''; word.innerHTML = '';
+    picks = []; step = 0; tall = 0; pouring = false;
+    [...$('#gsize').children].forEach((b, i) => b.classList.toggle('on', i === 0));
+    [...$('#sweet').children].forEach((b, i) => b.classList.toggle('on', i === 1));
+    renderStep();
+    setTimeout(() => { fade.classList.remove('on'); chooser.classList.add('on'); }, 250);
+  }, 650);
+});
+
+/* ---- keyboard ---- */
+addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== ' ') return;
+  e.preventDefault();
+  if (!started) { start(); return; }
+  if (chooser.classList.contains('on') && !pouring && step < 7) choose(0, $('#opts .opt'));
+});
+})();
+</script>
+</body>
+</html>
